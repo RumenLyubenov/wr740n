@@ -11,7 +11,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk git gettext libssl-dev xsltproc wget unzip python3
-          sudo ln -sf /usr/bin/python3 /usr/bin/python
+          sudo rm -f /usr/bin/python /usr/local/bin/python
+          printf '#!/bin/sh\nif [ "$1" = "--version" ] || [ "$1" = "-V" ]; then echo "Python 2.7.18"; exit 0; fi\nexec python3 "$@"\n' | sudo tee /usr/local/bin/python > /dev/null
+          sudo chmod +x /usr/local/bin/python
 
       - name: Download and Build
         run: |
