@@ -1,0 +1,42 @@
+name: Build WR740N v1 OpenWrt
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk git gettext libssl-dev xsltproc wget unzip python3
+
+      - name: Download and Build
+        run: |
+          wget https://openwrt.org
+          tar -xf openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64.tar.xz
+          cd openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64
+
+          mkdir -p files/etc/rc.button
+          cat << "EOF" > files/etc/rc.button/wps
+          #!/bin/sh
+          [ "${ACTION}" = "released" ] || exit 0
+          SW=$(uci -q get wireless.radio0.disabled)
+          if [ "$SW" = "1" ]; then
+              uci set wireless.radio0.disabled=0
+          else
+              uci set wireless.radio0.disabled=1
+          fi
+          uci commit wireless
+          wifi
+          EOF
+          chmod +x files/etc/rc.button/wps
+
+          make image PROFILE="tl-wr740n-v1" FILES="files/" PACKAGES="-ppp -ppp-mod-pppoe -ip6tables -odhcp6c -kmod-ipv6 -kmod-ip6tables -firewall -iptables -dnsmasq -odhcpd -opkg uhttpd luci-base luci-mod-admin-full luci-theme-bootstrap luci-i18n-base-tr relayd luci-proto-relay"
+
+      - name: Upload Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: wr740n-v1-turkce
+          path: openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64/bin/targets/ar71xx/tiny/*.bin
