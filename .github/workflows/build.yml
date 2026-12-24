@@ -36,7 +36,7 @@ jobs:
           EOF
           chmod +x files/etc/rc.button/wps
 
-          make image PROFILE="tl-wr740n-v1" FILES="files/" PACKAGES="-ppp -ppp-mod-pppoe -ip6tables -odhcp6c -kmod-ipv6 -kmod-ip6tables -firewall -iptables -dnsmasq -odhcpd -opkg uhttpd luci-base luci-mod-admin-full luci-theme-bootstrap luci-i18n-base-tr relayd luci-proto-relay"
+          make image FORCE=1 PROFILE="tl-wr740n-v1" FILES="files/" PACKAGES="-ppp -ppp-mod-pppoe -ip6tables -odhcp6c -kmod-ipv6 -kmod-ip6tables -firewall -iptables -dnsmasq -odhcpd -opkg uhttpd luci-base luci-mod-admin-full luci-theme-bootstrap luci-i18n-base-tr relayd luci-proto-relay"
 
       - name: Upload Firmware
         uses: actions/upload-artifact@v4
