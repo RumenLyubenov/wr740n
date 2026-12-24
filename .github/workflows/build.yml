@@ -14,7 +14,9 @@ jobs:
 
       - name: Download and Build
         run: |
-          wget https://openwrt.org
+          DOM="archive.openwrt.org"
+          DIR="releases/19.07.10/targets/ar71xx/tiny"
+          wget "https://${DOM}/${DIR}/openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64.tar.xz"
           tar -xf openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64.tar.xz
           cd openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64
 
