@@ -13,7 +13,7 @@ jobs:
           sudo apt-get install -y build-essential libncurses-dev zlib1g-dev gawk git gettext libssl-dev xsltproc wget unzip python3
           sudo rm -f /usr/bin/python /usr/local/bin/python
           printf '#!/bin/sh\nif [ "$1" = "--version" ] || [ "$1" = "-V" ]; then echo "Python 2.7.18"; exit 0; fi\nexec python3 "$@"\n' | sudo tee /usr/local/bin/python > /dev/null
-          sudo chmod +x /usr/local/bin/python
+          sudo chmod +x /usr/bin/python
 
       - name: Download and Build
         run: |
@@ -23,7 +23,6 @@ jobs:
           tar -xf openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64.tar.xz
           cd openwrt-imagebuilder-19.07.10-ar71xx-tiny.Linux-x86_64
 
-          # 1. WPS Tusu ile Wi-Fi Ac/Kapa
           mkdir -p files/etc/rc.button
           cat << "EOF" > files/etc/rc.button/wps
           #!/bin/sh
@@ -39,9 +38,12 @@ jobs:
           EOF
           chmod +x files/etc/rc.button/wps
 
-          # 2. Ilk Acilista Otomatik WDS Client (192.168.1.4 -> EX530v YiLmAzLaR)
           mkdir -p files/etc/uci-defaults
           cat << "EOF" > files/etc/uci-defaults/99-wds-client
+          uci set luci.main.lang='tr'
+          uci set system.@system[0].zonename='Europe/Istanbul'
+          uci set system.@system[0].timezone='TRT-3'
+
           uci set network.lan.ipaddr='192.168.1.4'
           uci set network.lan.netmask='255.255.255.0'
           uci set network.lan.gateway='192.168.1.1'
@@ -59,15 +61,8 @@ jobs:
           uci set wireless.default_radio0.encryption='psk2+ccmp'
           uci set wireless.default_radio0.key='Yilmazlar1998'
 
-          # 740N uzerinden yerel 2.4 GHz yayin da vermek istersen:
-          uci set wireless.ap_local=wifi-iface
-          uci set wireless.ap_local.device='radio0'
-          uci set wireless.ap_local.network='lan'
-          uci set wireless.ap_local.mode='ap'
-          uci set wireless.ap_local.ssid='YiLmAzLaR'
-          uci set wireless.ap_local.encryption='psk2+ccmp'
-          uci set wireless.ap_local.key='Yilmazlar1998'
-
+          uci commit luci
+          uci commit system
           uci commit network
           uci commit wireless
           exit 0
